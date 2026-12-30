@@ -457,6 +457,14 @@ function pmpro_paypal_handle_payment_failed( $resource ) {
 		return 'No subscription ID in failed payment event.';
 	}
 
+	// If the subscription is no longer active at PayPal, bail.
+	// Syncing it now would mark it as cancelled in PMPro, and the CANCELLED webhook would then skip removing the membership.
+	$api = new PMPro_PayPal_API();
+	$paypal_subscription = $api->get_subscription( $subscription_id );
+	if ( ! is_wp_error( $paypal_subscription ) && in_array( $paypal_subscription['status'] ?? '', array( 'SUSPENDED', 'CANCELLED', 'EXPIRED' ), true ) ) {
+		return 'Subscription ' . $subscription_id . ' is no longer active at PayPal. Status = ' . $paypal_subscription['status'] . '. No action taken for failed payment.';
+	}
+
 	$order_data = array(
 		'gateway'                     => 'paypal',
 		'gateway_environment'         => 'sandbox' === $gateway_env ? 'sandbox' : 'live',
