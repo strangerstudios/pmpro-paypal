@@ -155,3 +155,22 @@ function pmpro_paypal_plugin_row_meta( $links, $file ) {
 	return $links;
 }
 add_filter( 'plugin_row_meta', 'pmpro_paypal_plugin_row_meta', 10, 2 );
+
+/**
+ * Add a link to the plugin action links.
+ *
+ * @since TBD
+ *
+ * @param array $links The existing plugin action links.
+ * @return array The updated plugin action links.
+ */
+function pmpro_paypal_plugin_action_links( $links ) {
+	if ( class_exists( 'PMPro_PayPal_API' ) && current_user_can( 'manage_options' ) ) {
+		$new_links = array(
+			'<a href="' . esc_url( admin_url( 'admin.php?page=pmpro-paymentsettings&edit_gateway=paypal' ) ) . '">' . esc_html__( 'Configure PayPal', 'pmpro-paypal' ) . '</a>',
+		);
+		$links = array_merge( $new_links, $links );
+	}
+	return $links;
+}
+add_filter( 'plugin_action_links_' . PMPRO_PAYPAL_BASENAME, 'pmpro_paypal_plugin_action_links' );
